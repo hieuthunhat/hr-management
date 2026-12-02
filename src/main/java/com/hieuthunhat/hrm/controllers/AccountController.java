@@ -1,11 +1,14 @@
 package com.hieuthunhat.hrm.controllers;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.hieuthunhat.hrm.daos.AccountRepositoryImpl;
@@ -64,5 +67,16 @@ public class AccountController {
   @DeleteMapping ("{id}")
   public void deleteAccount(@PathVariable Long id) {
     accountRepositoryImpl.softDelete(id);
+  }
+
+  /**
+   * Get a paginated list of accounts.
+   * @param page
+   * @param size
+   * @return
+   */
+  @GetMapping ("")
+  public List<Account> getPaginatedAccounts(@RequestParam (defaultValue = "1") int page, @RequestParam (defaultValue = "25") int size) {
+    return accountRepositoryImpl.findByPaginate(page, size);
   }
 }

@@ -27,7 +27,7 @@ public class AccountRepositoryImpl implements AccountRepository {
      * Update an existing account in the database.
      *
      * @param account
-     * @return
+     * @return the number of rows affected
      */
     @Override
     public int update(Account account) {
