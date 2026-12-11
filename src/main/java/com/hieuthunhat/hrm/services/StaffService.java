@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.hieuthunhat.hrm.daos.StaffRepositoryImpl;
 import com.hieuthunhat.hrm.models.Staff;
 import com.hieuthunhat.hrm.repositories.StaffRepository;
 
@@ -15,7 +14,6 @@ import com.hieuthunhat.hrm.repositories.StaffRepository;
  */
 @Service
 public class StaffService {
-  // private final StaffRepositoryImpl staffRepositoryImpl;
   private final StaffRepository staffRepository;
 
   /**

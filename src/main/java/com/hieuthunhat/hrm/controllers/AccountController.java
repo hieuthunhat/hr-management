@@ -1,6 +1,7 @@
 package com.hieuthunhat.hrm.controllers;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.hieuthunhat.hrm.daos.AccountRepositoryImpl;
 import com.hieuthunhat.hrm.models.Account;
+import com.hieuthunhat.hrm.services.AccountService;
 
 /**
  * REST controller for managing Account entities.
@@ -21,14 +22,14 @@ import com.hieuthunhat.hrm.models.Account;
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
-  private final AccountRepositoryImpl accountRepositoryImpl;
+  private final AccountService accountService;
 
   /**
    * Constructor for AccountController.
-   * @param accountRepositoryImpl
+   * @param accountService
    */
-  public AccountController(AccountRepositoryImpl accountRepositoryImpl) {
-    this.accountRepositoryImpl = accountRepositoryImpl;
+  public AccountController(AccountService accountService) {
+    this.accountService = accountService;
   }
 
   /**
@@ -37,8 +38,8 @@ public class AccountController {
    * @return
    */
   @GetMapping ("{id}")
-  public Account getAccount(@PathVariable Long id) {
-    return accountRepositoryImpl.find(id);
+  public Account getAccount(@PathVariable UUID id) {
+    return accountService.getAccountById(id);
   }
 
   /**
@@ -47,7 +48,7 @@ public class AccountController {
    */
   @PostMapping ("")
   public void createAccount(Account account) {
-    accountRepositoryImpl.create(account);
+    accountService.createAccount(account);
   }
 
   /**
@@ -56,8 +57,8 @@ public class AccountController {
    * @param account
    */
   @PutMapping ("{id}")
-  public void updateAccount(@PathVariable Long id, Account account) {
-    accountRepositoryImpl.update(account);
+  public void updateAccount(@PathVariable UUID id, Account account) {
+    accountService.updateAccount(account);
   }
 
   /**
@@ -65,8 +66,8 @@ public class AccountController {
    * @param id
    */
   @DeleteMapping ("{id}")
-  public void deleteAccount(@PathVariable Long id) {
-    accountRepositoryImpl.softDelete(id);
+  public void deleteAccount(@PathVariable UUID id) {
+    accountService.softDeleteAccount(id);
   }
 
   /**
@@ -76,7 +77,10 @@ public class AccountController {
    * @return
    */
   @GetMapping ("")
-  public List<Account> getPaginatedAccounts(@RequestParam (defaultValue = "1") int page, @RequestParam (defaultValue = "25") int size) {
-    return accountRepositoryImpl.findByPaginate(page, size);
+  public List<Account> getPaginatedAccounts(
+                                            @RequestParam (defaultValue = "1") int page,
+                                            @RequestParam (defaultValue = "25") int size
+                                          ) {
+    return accountService.getAccountsByPaginate(page, size);
   }
 }

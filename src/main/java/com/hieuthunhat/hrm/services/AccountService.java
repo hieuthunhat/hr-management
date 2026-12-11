@@ -22,24 +22,6 @@ public class AccountService {
   }
 
   /**
-   * Check if a username already exists in the database.
-   * @param username
-   * @return
-   */
-  private boolean isUsernameExists(String username) {
-    return accountRepository.isUsernameExists(username);
-  }
-
-  /**
-   * Check if an email already exists in the database.
-   * @param email
-   * @return
-   */
-  private boolean isEmailExists(String email) {
-    return accountRepository.isEmailExists(email);
-  }
-
-  /**
    * Create a new account in the database.
    * @param account
    */
@@ -111,5 +93,23 @@ public class AccountService {
    */
   private boolean isAccountExists(String username, String email) {
     return isUsernameExists(username) || isEmailExists(email);
+  }
+
+    /**
+   * Check if a username already exists in the database.
+   * @param username
+   * @return
+   */
+  private boolean isUsernameExists(String username) {
+    return accountRepository.isUsernameExists(username);
+  }
+
+  /**
+   * Check if an email already exists in the database.
+   * @param email
+   * @return
+   */
+  private boolean isEmailExists(String email) {
+    return accountRepository.isEmailExists(email);
   }
 }
