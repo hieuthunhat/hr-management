@@ -7,5 +7,5 @@ import com.hieuthunhat.hrm.models.Job;
 
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long> {
-
+  
 }

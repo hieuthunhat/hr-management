@@ -5,8 +5,6 @@ package com.hieuthunhat.hrm.constants;
  * AccountConstants
  */
 public final class AccountConstants {
-    private AccountConstants() {}
-
     public static final String ACCOUNT_TABLE_NAME = "accounts";
     public static final String ACCOUNT_ID_COLUMN = "id";
     public static final String ACCOUNT_USERNAME_COLUMN = "username";

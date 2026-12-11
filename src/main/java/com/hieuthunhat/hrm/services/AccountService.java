@@ -1,22 +1,24 @@
 package com.hieuthunhat.hrm.services;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.hieuthunhat.hrm.daos.AccountRepositoryImpl;
 import com.hieuthunhat.hrm.models.Account;
+import com.hieuthunhat.hrm.repositories.AccountRepository;
 
 @Service
 public class AccountService {
-  private final AccountRepositoryImpl accountRepositoryImpl;
+  // private final AccountRepositoryImpl accountRepositoryImpl;
+  private final AccountRepository accountRepository;
 
   /**
    * Constructor for AccountService.
-   * @param accountRepositoryImpl
+   * @param accountRepository
    */
-  public AccountService(AccountRepositoryImpl accountRepositoryImpl) {
-    this.accountRepositoryImpl = accountRepositoryImpl;
+  public AccountService(AccountRepository accountRepository) {
+    this.accountRepository = accountRepository  ;
   }
 
   /**
@@ -25,7 +27,7 @@ public class AccountService {
    * @return
    */
   private boolean isUsernameExists(String username) {
-    return accountRepositoryImpl.isUsernameExists(username);
+    return accountRepository.isUsernameExists(username);
   }
 
   /**
@@ -34,17 +36,7 @@ public class AccountService {
    * @return
    */
   private boolean isEmailExists(String email) {
-    return accountRepositoryImpl.isEmailExists(email);
-  }
-
-  /**
-   * Check if an account with the same username or email already exists in the database.
-   * @param username
-   * @param email
-   * @return
-   */
-  private boolean isAccountExists(String username, String email) {
-    return isUsernameExists(username) || isEmailExists(email);
+    return accountRepository.isEmailExists(email);
   }
 
   /**
@@ -55,8 +47,8 @@ public class AccountService {
     if (isAccountExists(account.getUsername(), account.getEmail())) {
       throw new IllegalArgumentException("Account with the same username or email already exists");
     }
-    int rowsAffected = accountRepositoryImpl.create(account);
-    if (rowsAffected == 0) {
+    Account savedAccount = accountRepository.save(account);
+    if (savedAccount == null) {
       throw new RuntimeException("Failed to create account");
     }
   }
@@ -66,8 +58,8 @@ public class AccountService {
    * @param account
    */
   public void updateAccount(Account account) {
-    int rowsAffected = accountRepositoryImpl.update(account);
-    if (rowsAffected == 0) {
+    Account savedAccount = accountRepository.save(account);
+    if (savedAccount == null) {
       throw new RuntimeException("Failed to update account");
     }
   }
@@ -76,11 +68,8 @@ public class AccountService {
    * Remove an account from the database by ID.
    * @param id
    */
-  public void removeAccount(Long id) {
-    int rowsAffected = accountRepositoryImpl.remove(id);
-    if (rowsAffected == 0) {
-      throw new RuntimeException("Failed to remove account");
-    }
+  public void removeAccount(UUID id) {
+    accountRepository.deleteById(id);
   }
 
   /**
@@ -88,8 +77,8 @@ public class AccountService {
    * @param id
    * @return
    */
-  public Account getAccountById(Long id) {
-    return accountRepositoryImpl.find(id);
+  public Account getAccountById(UUID id) {
+    return accountRepository.findById(id).orElse(null);
   }
 
   /**
@@ -99,16 +88,28 @@ public class AccountService {
    * @return
    */
   public List<Account> getAccountsByPaginate(int page, int size) {
-    return accountRepositoryImpl.findByPaginate(page, size);
+    return accountRepository.findByPageAndSize(page, size);
   }
 
   /**
    * Soft delete an account by ID.
    * @param id
    * @return
+   * the number of rows affected
    */
-  public int softDeleteAccount(Long id) {
-    int rowsAffected = accountRepositoryImpl.softDelete(id);
-    return rowsAffected;
+  public int softDeleteAccount(UUID id) {
+    return accountRepository.softRemove(id);
+  }
+
+  /** _____________________________________________________________________________________*/
+  // Private helper methods
+  /**
+   * Check if an account with the same username or email already exists in the database.
+   * @param username
+   * @param email
+   * @return
+   */
+  private boolean isAccountExists(String username, String email) {
+    return isUsernameExists(username) || isEmailExists(email);
   }
 }

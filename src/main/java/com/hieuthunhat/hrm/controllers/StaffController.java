@@ -1,6 +1,7 @@
 package com.hieuthunhat.hrm.controllers;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,8 +34,8 @@ public class StaffController {
    * @return Staff
    */
   @GetMapping("{id}")
-  public Staff getStaffById(@PathVariable Long id) {
-    if (id == null || id <= 0) {
+  public Staff getStaffById(@PathVariable UUID id) {
+    if (id == null || id.equals(UUID.randomUUID())) {
       throw new IllegalArgumentException("Invalid staff ID: " + id);
     }
     return staffService.getStaffById(id);
@@ -67,8 +68,8 @@ public class StaffController {
   }
 
   @PutMapping("{id}")
-  public void updateStaff(@PathVariable Long id, @RequestBody Staff staff) {
-    if (id == null || id <= 0) {
+  public void updateStaff(@PathVariable UUID id, @RequestBody Staff staff) {
+    if (id == null || id.equals(UUID.randomUUID())) {
       throw new IllegalArgumentException("Invalid staff ID: " + id);
     }
     if (staff == null) {

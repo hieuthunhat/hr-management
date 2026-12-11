@@ -11,6 +11,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Entity class representing a role in the system.
+ * Role
+ */
 @Table (name = "roles")
 @Entity
 @Getter
@@ -22,6 +26,13 @@ public class Role {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "id", nullable = false)
   private Long id;
-  @Column (name = "role_name", nullable = false, unique = true)
-  private String roleName;
+
+  @Column (name = "name", nullable = false, unique = true)
+  private String name;
+
+  @Column (name = "created_at", nullable = true)
+  private String created_at;
+
+  @Column (name = "updated_at", nullable = true)
+  private String updated_at;
 }
