@@ -3,6 +3,7 @@ package com.hieuthunhat.hrm.services;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.hieuthunhat.hrm.models.Staff;
@@ -31,7 +32,8 @@ public class StaffService {
    * @return
    */
   public List<Staff> getStaffByPaginate(int page, int size) {
-    return staffRepository.findByPageAndSize(page, size);
+    Pageable pageable = Pageable.ofSize(size - 1).withPage(page);
+    return staffRepository.findByPageAndSize(pageable);
   }
 
   /**
@@ -61,12 +63,26 @@ public class StaffService {
     return staffRepository.save(staff);
   }
 
-  /**
-   * Soft delete a staff member.
-   * @param id
-   * @return the number of rows affected
-   */
-  public int softDeleteStaff(Long id) {
-    return staffRepository.softRemove(id);
+  // /**
+  //  * Soft delete a staff member.
+  //  * @param id
+  //  * @return the number of rows affected
+  //  */
+  // public int softDeleteStaff(Long id) {
+  //   return staffRepository.softRemove(id);
+  // }
+
+  /** _____________________________________________________________________________________*/
+  // Private helper methods can be added here if needed for additional business logic.
+  private boolean isStaffExists(String email, String phone) {
+    // Implement logic to check if a staff member with the same email or phone already exists.
+    // This method can be used before creating or updating a staff member to ensure uniqueness.
+    return false; // Placeholder return value; implement actual logic as needed.
+  }
+
+  private boolean isEmailValid(String email) {
+    // Implement logic to validate the email format.
+    // This method can be used before creating or updating a staff member to ensure valid email addresses.
+    return true; // Placeholder return value; implement actual logic as needed.
   }
 }

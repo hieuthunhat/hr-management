@@ -3,6 +3,7 @@ package com.hieuthunhat.hrm.repositories;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,15 +21,24 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param size
      * @return
      */
-    @Query(value = "SELECT a FROM account a WHERE a.is_active = true ORDER BY a.id ASC LIMIT :size OFFSET :page * :size", nativeQuery = false)
-    List<Account> findByPageAndSize(@Param("page") int page, @Param("size") int size);
+    @Query("""
+        SELECT a
+        FROM Account a
+        WHERE a.isActive = true
+        ORDER BY a.id ASC
+    """)
+    List<Account> findByPageAndSize(Pageable pageable);
 
     /**
      * Soft remove an account by ID.
      * @param id
      * @return the number of rows affected
      */
-    @Query(value = "UPDATE account a SET a.is_active = false WHERE a.id = :id", nativeQuery = true)
+    @Query("""
+        UPDATE Account a
+        SET a.isActive = false
+        WHERE a.id = :id
+    """)
     int softRemove(@Param("id") UUID id);
 
     /**
@@ -36,7 +46,11 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param username
      * @return true if the username exists, false otherwise
      */
-    @Query(value = "SELECT COUNT(a) > 0 FROM account a WHERE a.username = :username", nativeQuery = false)
+    @Query("""
+        SELECT COUNT(a) > 0
+        FROM Account a
+        WHERE a.username = :username
+    """)
     boolean isUsernameExists(@Param("username") String username);
 
     /**
@@ -44,6 +58,10 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param email
      * @return true if the email exists, false otherwise
      */
-    @Query(value = "SELECT COUNT(a) > 0 FROM account a WHERE a.email = :email", nativeQuery = false)
+    @Query("""
+        SELECT COUNT(a) > 0
+        FROM Account a
+        WHERE a.email = :email
+    """)
     boolean isEmailExists(@Param("email") String email);
 }

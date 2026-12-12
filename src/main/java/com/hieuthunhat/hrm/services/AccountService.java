@@ -3,6 +3,7 @@ package com.hieuthunhat.hrm.services;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.hieuthunhat.hrm.models.Account;
@@ -70,7 +71,8 @@ public class AccountService {
    * @return
    */
   public List<Account> getAccountsByPaginate(int page, int size) {
-    return accountRepository.findByPageAndSize(page, size);
+    Pageable pageable = Pageable.ofSize(size - 1).withPage(page);
+    return accountRepository.findByPageAndSize(pageable);
   }
 
   /**
