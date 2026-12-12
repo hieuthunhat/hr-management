@@ -42,7 +42,7 @@ public class Account {
     nullable = false,
     unique = true
   )
-  @Column (name = STAFF_ID_COLUMN, nullable = false)
+  // @Column (name = STAFF_ID_COLUMN, nullable = false)
   private Staff staff;
 
   @Column (name = ACCOUNT_USERNAME_COLUMN, nullable = false, unique = true)
