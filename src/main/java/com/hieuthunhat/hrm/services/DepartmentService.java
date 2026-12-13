@@ -2,9 +2,12 @@ package com.hieuthunhat.hrm.services;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import com.hieuthunhat.hrm.models.Department;
 import com.hieuthunhat.hrm.repositories.DepartmentRepository;
 
+@Service
 public class DepartmentService {
   private final DepartmentRepository departmentRepository;
 

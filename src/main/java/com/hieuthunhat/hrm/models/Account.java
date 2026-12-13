@@ -50,9 +50,6 @@ public class Account {
   @Column (name = ACCOUNT_PASSWORD_COLUMN, nullable = false)
   private String password;
 
-  @Column (name = ACCOUNT_ROLE_COLUMN, nullable = false)
-  private String role;
-
   @Column (name = ACCOUNT_IS_ACTIVE_COLUMN, nullable = false)
   private boolean isActive;
 

@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +52,7 @@ public class StaffService {
    * @return
    */
   public List<Staff> getStaffByPaginate(int page, int size) {
-    Pageable pageable = Pageable.ofSize(size - 1).withPage(page);
+    Pageable pageable = PageRequest.of(Math.max(page - 1, 0), size);
     return staffRepository.findAll(pageable).getContent();
   }
 

@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.hieuthunhat.hrm.dtos.AccountResponse;
+import com.hieuthunhat.hrm.mappers.AccountMapper;
 import com.hieuthunhat.hrm.models.Account;
 import com.hieuthunhat.hrm.services.AccountService;
 
@@ -23,13 +25,16 @@ import com.hieuthunhat.hrm.services.AccountService;
 @RequestMapping("/api/accounts")
 public class AccountController {
   private final AccountService accountService;
+  private final AccountMapper accountMapper;
 
   /**
    * Constructor for AccountController.
    * @param accountService
+   * @param accountMapper
    */
-  public AccountController(AccountService accountService) {
+  public AccountController(AccountService accountService, AccountMapper accountMapper) {
     this.accountService = accountService;
+    this.accountMapper = accountMapper;
   }
 
   /**
@@ -77,10 +82,13 @@ public class AccountController {
    * @return
    */
   @GetMapping ("")
-  public List<Account> getPaginatedAccounts(
-                                            @RequestParam (defaultValue = "1") int page,
-                                            @RequestParam (defaultValue = "25") int size
-                                          ) {
-    return accountService.getAccountsByPaginate(page, size);
+  public List<AccountResponse> getPaginatedAccounts(
+    @RequestParam (defaultValue = "1") int page,
+    @RequestParam (defaultValue = "25") int size
+  ) {
+    System.out.println("AccountController.getPaginatedAccounts: page=" + page + ", size=" + size);
+    return accountMapper.toResponseList(
+      accountService.getAccountsByPaginate(page, size)
+    );
   }
 }

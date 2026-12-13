@@ -3,6 +3,7 @@ package com.hieuthunhat.hrm.services;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -70,7 +71,7 @@ public class AccountService {
    * @return
    */
   public List<Account> getAccountsByPaginate(int page, int size) {
-    Pageable pageable = Pageable.ofSize(size - 1).withPage(page);
+    Pageable pageable = PageRequest.of(Math.max(page - 1, 0), size);
     return accountRepository.findByIsActiveTrue(pageable);
   }
 
