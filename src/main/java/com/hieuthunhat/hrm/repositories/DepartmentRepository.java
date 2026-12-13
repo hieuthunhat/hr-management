@@ -8,5 +8,8 @@ import com.hieuthunhat.hrm.models.Department;
 
 @Repository
 public interface DepartmentRepository extends JpaRepository<Department, Long>{
+  boolean existsByNameIgnoreCase(String name);
+
+  boolean existsByCodeIgnoreCase(String code);
 
 }
