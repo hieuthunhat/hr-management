@@ -11,7 +11,6 @@ import com.hieuthunhat.hrm.repositories.AccountRepository;
 
 @Service
 public class AccountService {
-  // private final AccountRepositoryImpl accountRepositoryImpl;
   private final AccountRepository accountRepository;
 
   /**
@@ -72,7 +71,7 @@ public class AccountService {
    */
   public List<Account> getAccountsByPaginate(int page, int size) {
     Pageable pageable = Pageable.ofSize(size - 1).withPage(page);
-    return accountRepository.findByPageAndSize(pageable);
+    return accountRepository.findByIsActiveTrue(pageable);
   }
 
   /**
@@ -103,7 +102,7 @@ public class AccountService {
    * @return
    */
   private boolean isUsernameExists(String username) {
-    return accountRepository.isUsernameExists(username);
+    return accountRepository.existsByUsernameIgnoreCase(username);
   }
 
   /**
@@ -112,6 +111,6 @@ public class AccountService {
    * @return
    */
   private boolean isEmailExists(String email) {
-    return accountRepository.isEmailExists(email);
+    return accountRepository.existsByEmailIgnoreCase(email);
   }
 }

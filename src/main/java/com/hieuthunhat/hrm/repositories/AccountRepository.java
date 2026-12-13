@@ -21,13 +21,7 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param size
      * @return
      */
-    @Query("""
-        SELECT a
-        FROM Account a
-        WHERE a.isActive = true
-        ORDER BY a.id ASC
-    """)
-    List<Account> findByPageAndSize(Pageable pageable);
+    List<Account> findByIsActiveTrue(Pageable pageable);
 
     /**
      * Soft remove an account by ID.
@@ -46,22 +40,12 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param username
      * @return true if the username exists, false otherwise
      */
-    @Query("""
-        SELECT COUNT(a) > 0
-        FROM Account a
-        WHERE a.username = :username
-    """)
-    boolean isUsernameExists(@Param("username") String username);
+    boolean existsByUsernameIgnoreCase(String username);
 
     /**
      * Check if an email exists in the database.
      * @param email
      * @return true if the email exists, false otherwise
      */
-    @Query("""
-        SELECT COUNT(a) > 0
-        FROM Account a
-        WHERE a.email = :email
-    """)
-    boolean isEmailExists(@Param("email") String email);
+    boolean existsByEmailIgnoreCase(String email);
 }

@@ -37,12 +37,11 @@ public class Account {
 
   @OneToOne
   @JoinColumn (
-    name = STAFF_ID_COLUMN,
+    name = "staff_id",
     referencedColumnName = STAFF_ID_COLUMN,
     nullable = false,
     unique = true
   )
-  // @Column (name = STAFF_ID_COLUMN, nullable = false)
   private Staff staff;
 
   @Column (name = ACCOUNT_USERNAME_COLUMN, nullable = false, unique = true)
