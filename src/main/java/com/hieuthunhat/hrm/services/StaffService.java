@@ -1,12 +1,19 @@
 package com.hieuthunhat.hrm.services;
 
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.hieuthunhat.hrm.dtos.CreateStaffRequest;
+import com.hieuthunhat.hrm.exceptions.ApiException;
+import com.hieuthunhat.hrm.mappers.StaffMapper;
 import com.hieuthunhat.hrm.models.Staff;
+import com.hieuthunhat.hrm.repositories.DepartmentRepository;
+import com.hieuthunhat.hrm.repositories.JobRepository;
 import com.hieuthunhat.hrm.repositories.StaffRepository;
 
 /**
@@ -16,13 +23,25 @@ import com.hieuthunhat.hrm.repositories.StaffRepository;
 @Service
 public class StaffService {
   private final StaffRepository staffRepository;
+  private final DepartmentRepository departmentRepository;
+  private final JobRepository jobRepository;
+  private final StaffMapper staffMapper;
 
   /**
    * Constructor for StaffService.
    * @param staffRepository
+   * @param departmentRepository
+   * @param jobRepository
+   * @param staffMapper
    */
-  public StaffService(StaffRepository staffRepository) {
+  public StaffService(StaffRepository staffRepository,
+                      DepartmentRepository departmentRepository,
+                      JobRepository jobRepository,
+                      StaffMapper staffMapper) {
     this.staffRepository = staffRepository;
+    this.departmentRepository = departmentRepository;
+    this.jobRepository = jobRepository;
+    this.staffMapper = staffMapper;
   }
 
   /**
@@ -33,7 +52,7 @@ public class StaffService {
    */
   public List<Staff> getStaffByPaginate(int page, int size) {
     Pageable pageable = Pageable.ofSize(size - 1).withPage(page);
-    return staffRepository.findByPageAndSize(pageable);
+    return staffRepository.findAll(pageable).getContent();
   }
 
   /**
@@ -42,15 +61,38 @@ public class StaffService {
    * @return
    */
   public Staff getStaffById(UUID id) {
+    System.out.println("Fetching staff with ID: " + staffRepository.findById(id).orElse(null));
     return staffRepository.findById(id).orElse(null);
   }
 
   /**
    * Create a new staff member.
-   * @param staff
+   * Field format is already checked by @Valid; this checks rules that need the DB.
+   * @param request validated request body
    * @return the created staff member
+   * @throws ApiException 409 if email exists, 404 if department/job not found
    */
-  public Staff createStaff(Staff staff) {
+  @Transactional
+  public Staff createStaff(CreateStaffRequest request) {
+    String email = request.email().trim();
+    if (staffRepository.existsByEmailIgnoreCase(email)) {
+      throw ApiException.conflict("Email already exists: " + email);
+    }
+
+    Staff staff = staffMapper.toEntity(request);
+    staff.setName(staff.getName().trim());
+    staff.setEmail(email);
+    staff.setCreatedAt(new Date());
+
+    if (request.departmentId() != null) {
+      staff.setDepartment(departmentRepository.findById(request.departmentId())
+          .orElseThrow(() -> ApiException.notFound("Department not found: " + request.departmentId())));
+    }
+    if (request.jobId() != null) {
+      staff.setJob(jobRepository.findById(request.jobId())
+          .orElseThrow(() -> ApiException.notFound("Job not found: " + request.jobId())));
+    }
+
     return staffRepository.save(staff);
   }
 
@@ -63,6 +105,10 @@ public class StaffService {
     return staffRepository.save(staff);
   }
 
+  public void deleteStaff(UUID id) {
+    staffRepository.deleteById(id);
+  }
+
   // /**
   //  * Soft delete a staff member.
   //  * @param id
@@ -71,14 +117,6 @@ public class StaffService {
   // public int softDeleteStaff(Long id) {
   //   return staffRepository.softRemove(id);
   // }
-
-  /** _____________________________________________________________________________________*/
-  // Private helper methods can be added here if needed for additional business logic.
-  private boolean isStaffExists(String email, String phone) {
-    // Implement logic to check if a staff member with the same email or phone already exists.
-    // This method can be used before creating or updating a staff member to ensure uniqueness.
-    return false; // Placeholder return value; implement actual logic as needed.
-  }
 
   private boolean isEmailValid(String email) {
     // Implement logic to validate the email format.

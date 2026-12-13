@@ -13,17 +13,6 @@ import com.hieuthunhat.hrm.models.Staff;
  * StaffRepositoryImp
  */
 public interface StaffRepository extends JpaRepository<Staff, UUID> {
-  /**
-   * Find staff members by page and size.
-   *
-   * @param page
-   * @param size
-   * @return
-   */
-  @Query("""
-          SELECT s
-          FROM Staff s
-          ORDER BY s.id ASC
-      """)
-  List<Staff> findByPageAndSize(Pageable pageable);
+
+  boolean existsByEmailIgnoreCase(String email);
 }
