@@ -10,7 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.hieuthunhat.hrm.dtos.CreateAccountRequest;
+import com.hieuthunhat.hrm.dtos.UpdateAccountRequest;
 import com.hieuthunhat.hrm.exceptions.ApiException;
+import com.hieuthunhat.hrm.mappers.AccountMapper;
 import com.hieuthunhat.hrm.models.Account;
 import com.hieuthunhat.hrm.models.Staff;
 import com.hieuthunhat.hrm.repositories.AccountRepository;
@@ -20,14 +22,20 @@ import com.hieuthunhat.hrm.repositories.StaffRepository;
 public class AccountService {
   private final AccountRepository accountRepository;
   private final StaffRepository staffRepository;
+  private final AccountMapper accountMapper;
 
   /**
    * Constructor for AccountService.
    * @param accountRepository
+   * @param staffRepository
+   * @param accountMapper
    */
-  public AccountService(AccountRepository accountRepository, StaffRepository staffRepository) {
+  public AccountService(AccountRepository accountRepository,
+                        StaffRepository staffRepository,
+                        AccountMapper accountMapper) {
     this.accountRepository = accountRepository;
     this.staffRepository = staffRepository;
+    this.accountMapper = accountMapper;
   }
 
   /**
@@ -66,14 +74,37 @@ public class AccountService {
   }
 
   /**
-   * Update an existing account in the database.
-   * @param account
+   * Partially update an account. Only username and email can change here;
+   * password and the linked staff are not touched.
+   * @param id account ID
+   * @param request validated request body (null fields = unchanged)
+   * @return the saved account
+   * @throws ApiException 404 if the account does not exist, 409 if username/email is taken
    */
-  public void updateAccount(Account account) {
-    Account savedAccount = accountRepository.save(account);
-    if (savedAccount == null) {
-      throw new RuntimeException("Failed to update account");
+  @Transactional
+  public Account updateAccount(UUID id, UpdateAccountRequest request) {
+    Account account = accountRepository.findById(id)
+        .orElseThrow(() -> ApiException.notFound("Account not found: " + id));
+
+    String username = request.username() == null ? null : request.username().trim();
+    String email = request.email() == null ? null : request.email().trim();
+
+    if (username != null && accountRepository.existsByUsernameIgnoreCaseAndIdNot(username, id)) {
+      throw ApiException.conflict("Username already exists: " + username);
     }
+    if (email != null && accountRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+      throw ApiException.conflict("Email already exists: " + email);
+    }
+
+    accountMapper.updateEntity(request, account);
+    if (username != null) {
+      account.setUsername(username);
+    }
+    if (email != null) {
+      account.setEmail(email);
+    }
+    account.setUpdatedAt(new Date());
+    return accountRepository.save(account);
   }
 
   /**

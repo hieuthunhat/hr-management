@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.hieuthunhat.hrm.dtos.AccountResponse;
 import com.hieuthunhat.hrm.dtos.CreateAccountRequest;
+import com.hieuthunhat.hrm.dtos.UpdateAccountRequest;
 import com.hieuthunhat.hrm.mappers.AccountMapper;
 import com.hieuthunhat.hrm.models.Account;
 import com.hieuthunhat.hrm.services.AccountService;
@@ -65,13 +66,14 @@ public class AccountController {
   }
 
   /**
-   * Update an existing account by its ID.
-   * @param id
-   * @param account
+   * Partially update an account (username/email). Omitted fields are unchanged.
+   * @param id account ID
+   * @param request validated request body
+   * @return the updated account (password is never returned)
    */
   @PutMapping ("{id}")
-  public void updateAccount(@PathVariable UUID id, Account account) {
-    accountService.updateAccount(account);
+  public AccountResponse updateAccount(@PathVariable UUID id, @Valid @RequestBody UpdateAccountRequest request) {
+    return accountMapper.toResponse(accountService.updateAccount(id, request));
   }
 
   /**

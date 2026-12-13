@@ -55,4 +55,10 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @return true if an account is linked to this staff
      */
     boolean existsByStaff_Id(UUID staffId);
+
+    /** Same as existsByUsernameIgnoreCase, but skips the account being updated. */
+    boolean existsByUsernameIgnoreCaseAndIdNot(String username, UUID id);
+
+    /** Same as existsByEmailIgnoreCase, but skips the account being updated. */
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
 }
