@@ -1,6 +1,5 @@
 package com.hieuthunhat.hrm.models;
 
-import static com.hieuthunhat.hrm.constants.JobConstants.JOB_CODE_COLUMN;
 import static com.hieuthunhat.hrm.constants.JobConstants.JOB_CREATED_AT_COLUMN;
 import static com.hieuthunhat.hrm.constants.JobConstants.JOB_ID_COLUMN;
 import static com.hieuthunhat.hrm.constants.JobConstants.JOB_NAME_COLUMN;
@@ -37,9 +36,6 @@ public class Job {
 
   @Column(name = JOB_NAME_COLUMN, nullable = false)
   private String name;
-
-  @Column(name = JOB_CODE_COLUMN, nullable = true)
-  private String code;
 
   @Column(name = JOB_CREATED_AT_COLUMN, nullable = true)
   private Date created_at;

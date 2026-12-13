@@ -1,5 +1,7 @@
 package com.hieuthunhat.hrm.services;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.hieuthunhat.hrm.models.Job;
@@ -27,5 +29,9 @@ public class JobService {
 
   public void deleteJob(Long id) {
     jobRepository.deleteById(id);
+  }
+
+  public List<Job> getAllJobs() {
+    return jobRepository.findAll();
   }
 }
