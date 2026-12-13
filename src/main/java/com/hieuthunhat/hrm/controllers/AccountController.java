@@ -3,19 +3,25 @@ package com.hieuthunhat.hrm.controllers;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.hieuthunhat.hrm.dtos.AccountResponse;
+import com.hieuthunhat.hrm.dtos.CreateAccountRequest;
 import com.hieuthunhat.hrm.mappers.AccountMapper;
 import com.hieuthunhat.hrm.models.Account;
 import com.hieuthunhat.hrm.services.AccountService;
+
+import jakarta.validation.Valid;
 
 /**
  * REST controller for managing Account entities.
@@ -48,12 +54,14 @@ public class AccountController {
   }
 
   /**
-   * Create a new account in the database.
-   * @param account
+   * Create a new account for an existing staff member.
+   * @param request validated request body
+   * @return the created account (password is never returned)
    */
   @PostMapping ("")
-  public void createAccount(Account account) {
-    accountService.createAccount(account);
+  @ResponseStatus (HttpStatus.CREATED)
+  public AccountResponse createAccount(@Valid @RequestBody CreateAccountRequest request) {
+    return accountMapper.toResponse(accountService.createAccount(request));
   }
 
   /**

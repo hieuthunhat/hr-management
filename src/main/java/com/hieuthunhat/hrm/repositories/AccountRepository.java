@@ -48,4 +48,11 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @return true if the email exists, false otherwise
      */
     boolean existsByEmailIgnoreCase(String email);
+
+    /**
+     * Check if a staff member already has an account.
+     * @param staffId
+     * @return true if an account is linked to this staff
+     */
+    boolean existsByStaff_Id(UUID staffId);
 }
