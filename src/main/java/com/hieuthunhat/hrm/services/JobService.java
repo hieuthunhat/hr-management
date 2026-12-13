@@ -1,22 +1,43 @@
 package com.hieuthunhat.hrm.services;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.hieuthunhat.hrm.dtos.CreateJobRequest;
+import com.hieuthunhat.hrm.exceptions.ApiException;
+import com.hieuthunhat.hrm.mappers.JobMapper;
 import com.hieuthunhat.hrm.models.Job;
 import com.hieuthunhat.hrm.repositories.JobRepository;
 
 @Service
 public class JobService {
   private final JobRepository jobRepository;
+  private final JobMapper jobMapper;
 
-  public JobService(JobRepository jobRepository) {
+  public JobService(JobRepository jobRepository, JobMapper jobMapper) {
     this.jobRepository = jobRepository;
+    this.jobMapper = jobMapper;
   }
 
-  public void createJob(Job job) {
-    jobRepository.save(job);
+  /**
+   * Create a new job. Name must be unique.
+   * @param request validated request body
+   * @return the saved job
+   */
+  @Transactional
+  public Job createJob(CreateJobRequest request) {
+    String name = request.name().trim();
+    if (jobRepository.existsByNameIgnoreCase(name)) {
+      throw ApiException.conflict("Job name already exists: " + name);
+    }
+
+    Job job = jobMapper.toEntity(request);
+    job.setName(name);
+    job.setCreated_at(new Date());
+    return jobRepository.save(job);
   }
 
   public Job getJobById(Long id) {

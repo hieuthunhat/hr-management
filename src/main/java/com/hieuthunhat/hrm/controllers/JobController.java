@@ -2,23 +2,33 @@ package com.hieuthunhat.hrm.controllers;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.hieuthunhat.hrm.dtos.CreateJobRequest;
+import com.hieuthunhat.hrm.dtos.JobResponse;
+import com.hieuthunhat.hrm.mappers.JobMapper;
 import com.hieuthunhat.hrm.models.Job;
 import com.hieuthunhat.hrm.services.JobService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/jobs")
 public class JobController {
   private final JobService jobService;
+  private final JobMapper jobMapper;
 
-  public JobController(JobService jobService) {
+  public JobController(JobService jobService, JobMapper jobMapper) {
     this.jobService = jobService;
+    this.jobMapper = jobMapper;
   }
 
   /**
@@ -32,13 +42,13 @@ public class JobController {
 
   /**
    * Create a new job.
-   * @param job
-   * @return
+   * @param request validated request body
+   * @return the created job
    */
   @PostMapping("")
-  public Job createJob(Job job) {
-    jobService.createJob(job);
-    return job;
+  @ResponseStatus(HttpStatus.CREATED)
+  public JobResponse createJob(@Valid @RequestBody CreateJobRequest request) {
+    return jobMapper.toResponse(jobService.createJob(request));
   }
   /**
    * Get a job by its ID.
