@@ -1,0 +1,201 @@
+### =============================================================
+### Staff API - manual tests
+### Cần extension "REST Client" (humao.rest-client) trong VS Code.
+### Bấm "Send Request" phía trên mỗi request để chạy.
+### Chạy request "createStaff" trước, các request sau dùng lại id của nó.
+### =============================================================
+
+@baseUrl = http://localhost:8080/api/employees
+@existingId = fe75e9c3-39b8-4a63-b45c-0459740d419e
+@notFoundId = 00000000-0000-0000-0000-000000000000
+
+
+### =============================================================
+### READ
+### =============================================================
+
+### 1. Danh sách staff (mặc định page=0, size=25) -> 200
+GET {{baseUrl}}
+
+### 2. Danh sách có phân trang -> 200
+GET {{baseUrl}}?page=0&size=5
+
+### 3. Lấy 1 staff có sẵn (Nguyen Van An) -> 200
+GET {{baseUrl}}/{{existingId}}
+
+### 4. Lấy staff không tồn tại -> mong đợi 404 (hiện tại trả 200 body rỗng)
+GET {{baseUrl}}/{{notFoundId}}
+
+### 5. Id sai định dạng UUID -> 400
+GET {{baseUrl}}/abc
+
+
+### =============================================================
+### CREATE
+### =============================================================
+
+### 6. Tạo staff hợp lệ -> 201
+# @name createStaff
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Test User {{$randomInt 1000 9999}}",
+  "email": "test.{{$timestamp}}@company.com",
+  "phone": "0912345000",
+  "gender": "MALE",
+  "dob": "1999-05-20",
+  "address": "Cau Giay, Hanoi",
+  "departmentId": 1,
+  "jobId": 2
+}
+
+### Lưu id và email của staff vừa tạo để dùng cho các request sau
+@createdId = {{createStaff.response.body.$.id}}
+@createdEmail = {{createStaff.response.body.$.email}}
+
+### 7. Lấy lại staff vừa tạo -> 200, có departmentName = IT, jobName = Software Engineer
+GET {{baseUrl}}/{{createdId}}
+
+### 8. Tạo staff chỉ với field bắt buộc -> 201
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Minimal User",
+  "email": "minimal.{{$timestamp}}@company.com"
+}
+
+### 9. Validate lỗi nhiều field -> 400, "errors" liệt kê từng field
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "phone": "123",
+  "gender": "UNKNOWN",
+  "dob": "2999-01-01",
+  "departmentId": -1
+}
+
+### 10. Thiếu name và email -> 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{}
+
+### 11. Email đã tồn tại (của staff vừa tạo, viết hoa) -> 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Duplicate Email",
+  "email": "{{createdEmail}}"
+}
+
+### 12. Department không tồn tại -> 404
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Bad Department",
+  "email": "bad.dept.{{$timestamp}}@company.com",
+  "departmentId": 9999
+}
+
+### 13. Job không tồn tại -> 404
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Bad Job",
+  "email": "bad.job.{{$timestamp}}@company.com",
+  "jobId": 9999
+}
+
+### 14. dob sai định dạng -> 400 "Malformed request body"
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Bad Dob",
+  "email": "bad.dob.{{$timestamp}}@company.com",
+  "dob": "20/05/1999"
+}
+
+### 15. JSON hỏng -> 400 "Malformed request body"
+POST {{baseUrl}}
+Content-Type: application/json
+
+{ "name": "Broken",
+
+
+### =============================================================
+### UPDATE (partial: field nào không gửi thì giữ nguyên)
+### =============================================================
+
+### 16. Cập nhật một vài field của staff vừa tạo -> 200
+PUT {{baseUrl}}/{{createdId}}
+Content-Type: application/json
+
+{
+  "name": "Test User Updated",
+  "phone": "0999999999",
+  "gender": "FEMALE",
+  "address": "Ha Dong, Hanoi",
+  "departmentId": 2,
+  "jobId": 3
+}
+
+### 17. Kiểm tra sau khi cập nhật -> departmentName = HR, jobName = HR Specialist, email không đổi
+GET {{baseUrl}}/{{createdId}}
+
+### 18. Body rỗng -> 200, không đổi gì (chỉ updatedAt)
+PUT {{baseUrl}}/{{createdId}}
+Content-Type: application/json
+
+{}
+
+### 19. Validate lỗi -> 400
+PUT {{baseUrl}}/{{createdId}}
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "email": "not-an-email",
+  "phone": "123"
+}
+
+### 20. Đổi sang email của staff khác -> 409
+PUT {{baseUrl}}/{{createdId}}
+Content-Type: application/json
+
+{
+  "email": "an.nguyen@company.com"
+}
+
+### 21. Staff không tồn tại -> 404
+PUT {{baseUrl}}/{{notFoundId}}
+Content-Type: application/json
+
+{
+  "name": "Ghost"
+}
+
+### 22. Department không tồn tại -> 404
+PUT {{baseUrl}}/{{createdId}}
+Content-Type: application/json
+
+{
+  "departmentId": 9999
+}
+
+
+### =============================================================
+### DELETE
+### Chưa có endpoint DELETE -> hiện tại trả 405 Method Not Allowed
+### =============================================================
+
+### 23. Xoá staff vừa tạo
+DELETE {{baseUrl}}/{{createdId}}
