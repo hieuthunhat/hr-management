@@ -118,10 +118,12 @@ public class AccountService {
   /**
    * Get an account by ID.
    * @param id
-   * @return
+   * @return the account
+   * @throws ApiException 404 if it does not exist
    */
   public Account getAccountById(UUID id) {
-    return accountRepository.findById(id).orElse(null);
+    return accountRepository.findById(id)
+        .orElseThrow(() -> ApiException.notFound("Account not found: " + id));
   }
 
   /**
@@ -136,13 +138,15 @@ public class AccountService {
   }
 
   /**
-   * Soft delete an account by ID.
+   * Soft delete an account by ID (is_active = false).
    * @param id
-   * @return
-   * the number of rows affected
+   * @throws ApiException 404 if it does not exist
    */
-  public int softDeleteAccount(UUID id) {
-    return accountRepository.softRemove(id);
+  @Transactional
+  public void softDeleteAccount(UUID id) {
+    if (accountRepository.softRemove(id) == 0) {
+      throw ApiException.notFound("Account not found: " + id);
+    }
   }
 
   /** _____________________________________________________________________________________*/

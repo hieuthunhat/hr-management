@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.hieuthunhat.hrm.dtos.CreateDepartmentRequest;
+import com.hieuthunhat.hrm.dtos.UpdateDepartmentRequest;
 import com.hieuthunhat.hrm.exceptions.ApiException;
 import com.hieuthunhat.hrm.mappers.DepartmentMapper;
 import com.hieuthunhat.hrm.models.Department;
@@ -54,8 +55,39 @@ public class DepartmentService {
     return departmentRepository.findById(id).orElse(null);
   }
 
-  public void updateDepartment(Department department) {
-    departmentRepository.save(department);
+  /**
+   * Partially update a department. Name and code (if given) must stay unique.
+   * Sending an empty code clears it.
+   * @param id department ID
+   * @param request validated request body (null fields = unchanged)
+   * @return the saved department
+   * @throws ApiException 404 if not found, 409 if name/code is taken
+   */
+  @Transactional
+  public Department updateDepartment(Long id, UpdateDepartmentRequest request) {
+    Department department = departmentRepository.findById(id)
+        .orElseThrow(() -> ApiException.notFound("Department not found: " + id));
+
+    String name = request.name() == null ? null : request.name().trim();
+    if (name != null && departmentRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+      throw ApiException.conflict("Department name already exists: " + name);
+    }
+
+    // code: null = unchanged, "" = clear, otherwise trimmed value
+    String code = request.code() == null || request.code().isBlank() ? null : request.code().trim();
+    if (code != null && departmentRepository.existsByCodeIgnoreCaseAndIdNot(code, id)) {
+      throw ApiException.conflict("Department code already exists: " + code);
+    }
+
+    departmentMapper.updateEntity(request, department);
+    if (name != null) {
+      department.setName(name);
+    }
+    if (request.code() != null) {
+      department.setCode(code);
+    }
+    department.setUpdated_at(new Date());
+    return departmentRepository.save(department);
   }
 
   public void deleteDepartment(Long id) {

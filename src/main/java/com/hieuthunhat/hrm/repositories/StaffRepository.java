@@ -12,4 +12,7 @@ import com.hieuthunhat.hrm.models.Staff;
 public interface StaffRepository extends JpaRepository<Staff, UUID> {
 
   boolean existsByEmailIgnoreCase(String email);
+
+  /** Uniqueness check for update: skip the staff member being updated. */
+  boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
 }

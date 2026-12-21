@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -28,6 +29,7 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param id
      * @return the number of rows affected
      */
+    @Modifying
     @Query("""
         UPDATE Account a
         SET a.isActive = false

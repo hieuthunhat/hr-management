@@ -12,4 +12,9 @@ public interface DepartmentRepository extends JpaRepository<Department, Long>{
 
   boolean existsByCodeIgnoreCase(String code);
 
+  /** Uniqueness checks for update: skip the department being updated. */
+  boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
+  boolean existsByCodeIgnoreCaseAndIdNot(String code, Long id);
+
 }
