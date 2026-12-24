@@ -15,7 +15,7 @@ import lombok.Setter;
  * Entity class representing a role in the system.
  * Role
  */
-@Table (name = "roles")
+@Table(name = "roles")
 @Entity
 @Getter
 @Setter
@@ -27,12 +27,12 @@ public class Role {
   @Column(name = "id", nullable = false)
   private Long id;
 
-  @Column (name = "name", nullable = false, unique = true)
+  @Column(name = "role_name", nullable = false, unique = true)
   private String name;
 
-  @Column (name = "created_at", nullable = true)
+  @Column(name = "created_at", nullable = true)
   private String created_at;
 
-  @Column (name = "updated_at", nullable = true)
+  @Column(name = "updated_at", nullable = true)
   private String updated_at;
 }

@@ -1,6 +1,7 @@
 package com.hieuthunhat.hrm.repositories;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -63,4 +64,6 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
 
     /** Same as existsByEmailIgnoreCase, but skips the account being updated. */
     boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
+
+    Optional<Account> findByUsername(String username);
 }
