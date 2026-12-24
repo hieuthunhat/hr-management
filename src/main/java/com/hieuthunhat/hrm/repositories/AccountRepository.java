@@ -1,10 +1,12 @@
 package com.hieuthunhat.hrm.repositories;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -28,6 +30,7 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
      * @param id
      * @return the number of rows affected
      */
+    @Modifying
     @Query("""
         UPDATE Account a
         SET a.isActive = false
@@ -61,4 +64,6 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
 
     /** Same as existsByEmailIgnoreCase, but skips the account being updated. */
     boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
+
+    Optional<Account> findByUsername(String username);
 }

@@ -2,12 +2,16 @@ package com.hieuthunhat.hrm.mappers;
 
 import java.util.List;
 
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
 import com.hieuthunhat.hrm.dtos.CreateStaffRequest;
 import com.hieuthunhat.hrm.dtos.StaffResponse;
+import com.hieuthunhat.hrm.dtos.UpdateStaffRequest;
 import com.hieuthunhat.hrm.models.Staff;
 
 /**
@@ -31,4 +35,16 @@ public interface StaffMapper {
   @Mapping(target = "department", ignore = true)
   @Mapping(target = "job", ignore = true)
   Staff toEntity(CreateStaffRequest request);
+
+  /**
+   * Copy the non-null fields of the request onto an existing entity (partial update).
+   * Null fields in the request leave the entity's value unchanged.
+   */
+  @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "createdAt", ignore = true)
+  @Mapping(target = "updatedAt", ignore = true)
+  @Mapping(target = "department", ignore = true)
+  @Mapping(target = "job", ignore = true)
+  void updateEntity(UpdateStaffRequest request, @MappingTarget Staff staff);
 }

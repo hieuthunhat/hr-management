@@ -8,4 +8,7 @@ import com.hieuthunhat.hrm.models.Job;
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long> {
   boolean existsByNameIgnoreCase(String name);
+
+  /** Uniqueness check for update: skip the job being updated. */
+  boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }

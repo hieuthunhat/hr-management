@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.hieuthunhat.hrm.dtos.CreateStaffRequest;
 import com.hieuthunhat.hrm.dtos.StaffResponse;
+import com.hieuthunhat.hrm.dtos.UpdateStaffRequest;
 import com.hieuthunhat.hrm.mappers.StaffMapper;
-import com.hieuthunhat.hrm.models.Staff;
 import com.hieuthunhat.hrm.services.StaffService;
 
 import jakarta.validation.Valid;
@@ -77,15 +77,16 @@ public class StaffController {
     return staffMapper.toResponse(staffService.createStaff(request));
   }
 
+  /**
+   * Partially update a staff member. Omitted fields are unchanged.
+   * The body is validated by @Valid; errors are returned by GlobalExceptionHandler.
+   * @param id staff ID
+   * @param request validated request body
+   * @return the updated staff member
+   */
   @PutMapping("{id}")
-  public void updateStaff(@PathVariable UUID id, @RequestBody Staff staff) {
-    if (id == null || id.equals(UUID.randomUUID())) {
-      throw new IllegalArgumentException("Invalid staff ID: " + id);
-    }
-    if (staff == null) {
-      throw new IllegalArgumentException("Staff object cannot be null");
-    }
-    staffService.updateStaff(staff);
+  public StaffResponse updateStaff(@PathVariable UUID id, @Valid @RequestBody UpdateStaffRequest request) {
+    return staffMapper.toResponse(staffService.updateStaff(id, request));
   }
 
   @DeleteMapping("{id}")

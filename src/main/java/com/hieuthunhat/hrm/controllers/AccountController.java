@@ -19,7 +19,6 @@ import com.hieuthunhat.hrm.dtos.AccountResponse;
 import com.hieuthunhat.hrm.dtos.CreateAccountRequest;
 import com.hieuthunhat.hrm.dtos.UpdateAccountRequest;
 import com.hieuthunhat.hrm.mappers.AccountMapper;
-import com.hieuthunhat.hrm.models.Account;
 import com.hieuthunhat.hrm.services.AccountService;
 
 import jakarta.validation.Valid;
@@ -47,11 +46,11 @@ public class AccountController {
   /**
    * Get an account by its ID.
    * @param id
-   * @return
+   * @return the account (password is never returned)
    */
   @GetMapping ("{id}")
-  public Account getAccount(@PathVariable UUID id) {
-    return accountService.getAccountById(id);
+  public AccountResponse getAccount(@PathVariable UUID id) {
+    return accountMapper.toResponse(accountService.getAccountById(id));
   }
 
   /**
@@ -96,7 +95,6 @@ public class AccountController {
     @RequestParam (defaultValue = "1") int page,
     @RequestParam (defaultValue = "25") int size
   ) {
-    System.out.println("AccountController.getPaginatedAccounts: page=" + page + ", size=" + size);
     return accountMapper.toResponseList(
       accountService.getAccountsByPaginate(page, size)
     );

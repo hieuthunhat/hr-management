@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,8 +15,10 @@ import com.hieuthunhat.hrm.dtos.UpdateAccountRequest;
 import com.hieuthunhat.hrm.exceptions.ApiException;
 import com.hieuthunhat.hrm.mappers.AccountMapper;
 import com.hieuthunhat.hrm.models.Account;
+import com.hieuthunhat.hrm.models.Role;
 import com.hieuthunhat.hrm.models.Staff;
 import com.hieuthunhat.hrm.repositories.AccountRepository;
+import com.hieuthunhat.hrm.repositories.RoleRepository;
 import com.hieuthunhat.hrm.repositories.StaffRepository;
 
 @Service
@@ -23,23 +26,31 @@ public class AccountService {
   private final AccountRepository accountRepository;
   private final StaffRepository staffRepository;
   private final AccountMapper accountMapper;
+  private final RoleRepository roleRepository;
+  private final PasswordEncoder passwordEncoder;
 
   /**
    * Constructor for AccountService.
+   *
    * @param accountRepository
    * @param staffRepository
    * @param accountMapper
    */
   public AccountService(AccountRepository accountRepository,
-                        StaffRepository staffRepository,
-                        AccountMapper accountMapper) {
+      StaffRepository staffRepository,
+      AccountMapper accountMapper,
+      PasswordEncoder passwordEncoder,
+      RoleRepository roleRepository) {
     this.accountRepository = accountRepository;
     this.staffRepository = staffRepository;
     this.accountMapper = accountMapper;
+    this.passwordEncoder = passwordEncoder;
+    this.roleRepository = roleRepository;
   }
 
   /**
    * Create a new account linked to an existing staff member.
+   * 
    * @param request validated request body
    * @return the saved account
    */
@@ -60,26 +71,30 @@ public class AccountService {
       throw ApiException.conflict("Email already exists: " + email);
     }
 
+    Role role = roleRepository.findById(request.roleId())
+        .orElseThrow(() -> ApiException.notFound("Role not found: " + request.roleId()));
+
     Account account = new Account();
     account.setStaff(staff);
     account.setUsername(username);
-    // TODO(security): hash the password (BCrypt) once Spring Security is enabled.
-    // Stored as given for now.
-    account.setPassword(request.password());
+    account.setPassword(passwordEncoder.encode(request.password()));
     account.setEmail(email);
     account.setActive(true);
     account.setLocked(false);
     account.setCreatedAt(new Date());
+    account.setRole(role);
     return accountRepository.save(account);
   }
 
   /**
    * Partially update an account. Only username and email can change here;
    * password and the linked staff are not touched.
-   * @param id account ID
+   *
+   * @param id      account ID
    * @param request validated request body (null fields = unchanged)
    * @return the saved account
-   * @throws ApiException 404 if the account does not exist, 409 if username/email is taken
+   * @throws ApiException 404 if the account does not exist, 409 if username/email
+   *                      is taken
    */
   @Transactional
   public Account updateAccount(UUID id, UpdateAccountRequest request) {
@@ -109,6 +124,7 @@ public class AccountService {
 
   /**
    * Remove an account from the database by ID.
+   *
    * @param id
    */
   public void removeAccount(UUID id) {
@@ -117,15 +133,19 @@ public class AccountService {
 
   /**
    * Get an account by ID.
+   *
    * @param id
-   * @return
+   * @return the account
+   * @throws ApiException 404 if it does not exist
    */
   public Account getAccountById(UUID id) {
-    return accountRepository.findById(id).orElse(null);
+    return accountRepository.findById(id)
+        .orElseThrow(() -> ApiException.notFound("Account not found: " + id));
   }
 
   /**
    * Get a paginated list of accounts.
+   *
    * @param page
    * @param size
    * @return
@@ -136,19 +156,25 @@ public class AccountService {
   }
 
   /**
-   * Soft delete an account by ID.
+   * Soft delete an account by ID (is_active = false).
+   *
    * @param id
-   * @return
-   * the number of rows affected
+   * @throws ApiException 404 if it does not exist
    */
-  public int softDeleteAccount(UUID id) {
-    return accountRepository.softRemove(id);
+  @Transactional
+  public void softDeleteAccount(UUID id) {
+    if (accountRepository.softRemove(id) == 0) {
+      throw ApiException.notFound("Account not found: " + id);
+    }
   }
 
-  /** _____________________________________________________________________________________*/
+  /**
+   * _____________________________________________________________________________________
+   */
   // Private helper methods
-    /**
+  /**
    * Check if a username already exists in the database.
+   *
    * @param username
    * @return
    */
@@ -158,6 +184,7 @@ public class AccountService {
 
   /**
    * Check if an email already exists in the database.
+   *
    * @param email
    * @return
    */

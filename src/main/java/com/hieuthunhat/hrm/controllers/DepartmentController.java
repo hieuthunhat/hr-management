@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.hieuthunhat.hrm.dtos.CreateDepartmentRequest;
 import com.hieuthunhat.hrm.dtos.DepartmentResponse;
+import com.hieuthunhat.hrm.dtos.UpdateDepartmentRequest;
 import com.hieuthunhat.hrm.mappers.DepartmentMapper;
 import com.hieuthunhat.hrm.models.Department;
 import com.hieuthunhat.hrm.services.DepartmentService;
@@ -54,10 +55,16 @@ public class DepartmentController {
     return departmentService.getDepartmentById(id);
   }
 
+  /**
+   * Partially update a department. Omitted fields are unchanged.
+   * @param id department ID
+   * @param request validated request body
+   * @return the updated department
+   */
   @PutMapping("{id}")
-  public void updateDepartment(@PathVariable Long id, Department department) {
-    department.setId(id);
-    departmentService.updateDepartment(department);
+  public DepartmentResponse updateDepartment(@PathVariable Long id,
+                                             @Valid @RequestBody UpdateDepartmentRequest request) {
+    return departmentMapper.toResponse(departmentService.updateDepartment(id, request));
   }
 
   @DeleteMapping("{id}")

@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.hieuthunhat.hrm.dtos.CreateJobRequest;
 import com.hieuthunhat.hrm.dtos.JobResponse;
+import com.hieuthunhat.hrm.dtos.UpdateJobRequest;
 import com.hieuthunhat.hrm.mappers.JobMapper;
 import com.hieuthunhat.hrm.models.Job;
 import com.hieuthunhat.hrm.services.JobService;
@@ -60,15 +62,14 @@ public class JobController {
     return jobService.getJobById(id);
   }
   /**
-   * Update an existing job.
-   * @param job
-   * @return
+   * Partially update a job. Omitted fields are unchanged.
+   * @param id job ID
+   * @param request validated request body
+   * @return the updated job
    */
-  @PostMapping("{id}")
-  public Job updateJob(@PathVariable Long id, Job job) {
-    job.setId(id);
-    jobService.updateJob(job);
-    return job;
+  @PutMapping("{id}")
+  public JobResponse updateJob(@PathVariable Long id, @Valid @RequestBody UpdateJobRequest request) {
+    return jobMapper.toResponse(jobService.updateJob(id, request));
   }
 
   /**
