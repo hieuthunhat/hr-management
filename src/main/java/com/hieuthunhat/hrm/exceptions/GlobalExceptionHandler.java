@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -58,11 +59,22 @@ public class GlobalExceptionHandler {
    */
   @ExceptionHandler(ApiException.class)
   public ProblemDetail handleApiException(ApiException ex) {
+<<<<<<< HEAD
+=======
+<<<<<<< Updated upstream
+    return ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
+=======
+>>>>>>> e2f324d (wip)
     return problem(ex.getStatus(), ex.getStatus().name(), ex.getMessage());
   }
 
   /**
+<<<<<<< HEAD
    * Anything else. Spring MVC's own errors (404 no route, 405, ...) keep their status;
+=======
+   * Anything else. Spring MVC's own errors (404 no route, 405, ...) keep their
+   * status;
+>>>>>>> e2f324d (wip)
    * real failures become 500 and the details stay in the server log only.
    */
   @ExceptionHandler(Exception.class)
@@ -81,5 +93,14 @@ public class GlobalExceptionHandler {
     ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
     problem.setProperty("error", code);
     return problem;
+<<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ProblemDetail handleUnauthorizDeniedException(AccessDeniedException ex) {
+    return problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "Unauthorized access");
+>>>>>>> e2f324d (wip)
   }
 }
