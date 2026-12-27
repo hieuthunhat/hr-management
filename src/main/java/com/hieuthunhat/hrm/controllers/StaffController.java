@@ -83,17 +83,6 @@ public class StaffController {
     return staffMapper.toResponse(staffService.createStaff(request));
   }
 
-<<<<<<< HEAD
-  /**
-   * Partially update a staff member. Omitted fields are unchanged.
-   * The body is validated by @Valid; errors are returned by GlobalExceptionHandler.
-   * @param id staff ID
-   * @param request validated request body
-   * @return the updated staff member
-   */
-=======
-<<<<<<< Updated upstream
-=======
   /**
    * Partially update a staff member. Omitted fields are unchanged.
    * The body is validated by @Valid; errors are returned by
@@ -103,8 +92,6 @@ public class StaffController {
    * @param request validated request body
    * @return the updated staff member
    */
->>>>>>> Stashed changes
->>>>>>> e2f324d (wip)
   @PutMapping("{id}")
   public StaffResponse updateStaff(@PathVariable UUID id, @Valid @RequestBody UpdateStaffRequest request) {
     return staffMapper.toResponse(staffService.updateStaff(id, request));

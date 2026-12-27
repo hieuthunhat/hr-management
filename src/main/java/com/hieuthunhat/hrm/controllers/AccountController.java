@@ -51,20 +51,9 @@ public class AccountController {
    * @param id
    * @return the account (password is never returned)
    */
-<<<<<<< Updated upstream
-  @GetMapping ("{id}")
-<<<<<<< HEAD
-  public AccountResponse getAccount(@PathVariable UUID id) {
-    return accountMapper.toResponse(accountService.getAccountById(id));
-=======
-  public Account getAccount(@PathVariable UUID id) {
-    return accountService.getAccountById(id);
-=======
   @GetMapping("{id}")
   public AccountResponse getAccount(@PathVariable UUID id) {
     return accountMapper.toResponse(accountService.getAccountById(id));
->>>>>>> Stashed changes
->>>>>>> e2f324d (wip)
   }
 
   /**
@@ -110,18 +99,8 @@ public class AccountController {
    */
   @GetMapping("")
   public List<AccountResponse> getPaginatedAccounts(
-<<<<<<< Updated upstream
-    @RequestParam (defaultValue = "1") int page,
-    @RequestParam (defaultValue = "25") int size
-  ) {
-<<<<<<< HEAD
-=======
-    System.out.println("AccountController.getPaginatedAccounts: page=" + page + ", size=" + size);
-=======
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "25") int size) {
->>>>>>> Stashed changes
->>>>>>> e2f324d (wip)
     return accountMapper.toResponseList(
         accountService.getAccountsByPaginate(page, size));
   }
