@@ -93,11 +93,13 @@ public class StaffController {
    * @return the updated staff member
    */
   @PutMapping("{id}")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
   public StaffResponse updateStaff(@PathVariable UUID id, @Valid @RequestBody UpdateStaffRequest request) {
     return staffMapper.toResponse(staffService.updateStaff(id, request));
   }
 
   @DeleteMapping("{id}")
+  @PreAuthorize("hasAnyRole('ADMIN', 'HR')")
   public void deleteStaff(@PathVariable UUID id) {
     if (id == null || id.equals(UUID.randomUUID())) {
       throw new IllegalArgumentException("Invalid staff ID: " + id);

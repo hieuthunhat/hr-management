@@ -3,13 +3,15 @@ package com.hieuthunhat.hrm.configs;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+
+import com.hieuthunhat.hrm.securities.JsonAuthEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -17,7 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
   @Bean
-  SecurityFilterChain api(HttpSecurity http) throws Exception {
+  SecurityFilterChain api(HttpSecurity http, JsonAuthEntryPoint jsonAuthEntryPoint, AccessDeniedHandler accessDeniedHandler) throws Exception {
 
     http.authorizeHttpRequests(auth -> auth
         .requestMatchers("/api/accounts/**").hasRole("ADMIN")
@@ -30,8 +32,9 @@ public class SecurityConfig {
         .requestMatchers("/api/jobs/**").hasRole("ADMIN")
         .anyRequest()
         .authenticated())
-        .httpBasic(Customizer.withDefaults())
-        .csrf(csrf -> csrf.disable());
+        .httpBasic(res -> res.authenticationEntryPoint(jsonAuthEntryPoint))
+        .csrf(csrf -> csrf.disable())
+        .exceptionHandling(e -> e.authenticationEntryPoint(jsonAuthEntryPoint).accessDeniedHandler(accessDeniedHandler));
 
     return http.build();
   }

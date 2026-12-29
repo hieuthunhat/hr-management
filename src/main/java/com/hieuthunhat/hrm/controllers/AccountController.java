@@ -30,6 +30,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/accounts")
+@PreAuthorize("hasRole('ADMIN')")
 public class AccountController {
   private final AccountService accountService;
   private final AccountMapper accountMapper;
